@@ -1,0 +1,90 @@
+# 可观测性栈（ELK）：Elasticsearch + Kibana + Filebeat
+# 启动：docker-compose -f docker-compose-observability.yml up -d
+# 说明：
+#   - Elasticsearch / Kibana / Filebeat 必须使用同一版本号，否则索引模板与 ingest pipeline 会不兼容
+#   - 应用日志目录 ./log 由 docker-compose-app.yml 挂载到容器的 /data/log，
+#     Filebeat 以只读方式挂载同一目录采集，避免两边互相影响
+version: '3.9'
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.1.10
+    container_name: elasticsearch
+    restart: always
+    hostname: elasticsearch
+    environment:
+      TZ: Asia/Shanghai
+      # 单机部署，关掉集群发现；生产多副本要改成 seed hosts
+      discovery.type: single-node
+      # 关闭安全认证，学习环境省事；生产必须开启并配置 TLS 与账号
+      xpack.security.enabled: "false"
+      # 锁定内存，避免 ES 被 swap 到磁盘导致性能塌陷
+      bootstrap.memory_lock: "true"
+      ES_JAVA_OPTS: "-Xms1g -Xmx1g"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      - "9200:9200"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    networks:
+      - obs-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -q '\"status\":\"\\(green\\|yellow\\)\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.1.10
+    container_name: kibana
+    restart: always
+    hostname: kibana
+    environment:
+      TZ: Asia/Shanghai
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      I18N_LOCALE: zh-CN
+    ports:
+      - "5601:5601"
+    networks:
+      - obs-network
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:9.1.10
+    container_name: filebeat
+    restart: always
+    hostname: filebeat
+    # 需要挂载日志目录与配置目录，所以以 root 运行
+    user: root
+    # --strict.perms=false：跳过配置文件属主检查，避免宿主机文件 UID 不匹配导致启动失败
+    command: ["filebeat", "-e", "--strict.perms=false"]
+    volumes:
+      # 应用日志目录（只读）
+      - ./log:/data/log:ro
+      # filebeat 主配置
+      - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      # grok 规则目录
+      - ./filebeat/patterns:/usr/share/filebeat/patterns:ro
+      # filebeat 自身状态（filebeat-data 注册表）
+      - filebeat-data:/usr/share/filebeat/data
+    networks:
+      - obs-network
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+volumes:
+  es-data:
+  filebeat-data:
+
+networks:
+  obs-network:
+    driver: bridge

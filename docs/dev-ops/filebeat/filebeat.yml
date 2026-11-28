@@ -1,0 +1,51 @@
+filebeat.inputs:
+  # 应用日志采集
+  # 只采集 log_info.log：root logger 级别是 info，INFO_FILE 没有级别过滤器，
+  # WARN/ERROR 也会同时落在 log_info.log 里；再采一遍 log_error.log 会造成索引重复，
+  # 所以 ERROR 日志靠 Kibana 里按 level 字段筛选即可。
+  - type: filestream
+    id: ddd-demo-info
+    enabled: true
+    paths:
+      - /data/log/log_info.log
+    # 应用日志每条一行；万一日志被截断写入，按时间戳开头的行作为新行开始
+    multiline:
+      pattern: '^\d{2}-\d{2}-\d{2}\.\d{2}:\d{2}:\d{2}\.\d{3} \['
+      negate: true
+      match: after
+      timeout: 5s
+    # 把 env 提到文档根级别，方便在 Kibana 里按环境筛选
+    fields_under_root: true
+    fields:
+      env: dev
+    processors:
+      # 1) 先用 grok 切分出 ts / thread / level / logger / service_id / trace_id / message
+      - grok:
+          patterns_dir: ["/usr/share/filebeat/patterns"]
+          pattern: "%{DDD_LOG}"
+          overwrite_keys: true
+      # 2) 用切出来的 ts 覆盖 @timestamp（默认取的是文件采集时间，不是真实发生时间）
+      - date:
+          field: ts
+          formats: ["yy-MM-dd.HH:mm:ss.SSS"]
+          target: "@timestamp"
+          timezone: "Asia/Shanghai"
+      # 3) 补上服务标识（与 logback 里 MDC 的 ServiceId 对齐）
+      - add_fields:
+          target: service
+          fields:
+            name: ddd-demo
+
+setup.kibana:
+  host: "http://kibana:5601"
+
+setup.ilm.enabled: false
+
+setup.template.name: "ddd-demo-logs"
+setup.template.pattern: "ddd-demo-logs-*"
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  index: "ddd-demo-logs-%{+yyyy.MM.dd}"
+  bulk_max_size: 500
+  bulk_max_bytes: 10485760

@@ -1,0 +1,57 @@
+# ===== 编译产物 =====
+target/
+build/
+out/
+*.class
+*.jar
+*.war
+!.mvn/wrapper/maven-wrapper.jar
+
+# ===== 前端依赖 =====
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+
+# ===== IDE =====
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+
+# ===== 日志与运行时产物 =====
+*.log
+logs/
+.logs/
+data/
+**/data/
+hs_err_pid*.log
+replay_pid*.log
+
+# ===== 临时目录 =====
+.tmp_mqsrc/
+.trae-html-share-packages/
+
+# ===== 环境变量与密钥（★ 绝不能提交）=====
+.env
+.env.local
+*.env
+!.env.example
+application-local.yml
+application-local.yaml
+
+# ===== 临时文件 =====
+.tmp/
+tmp/
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+
+# ===== 本地调试产物 =====
+META-INF/

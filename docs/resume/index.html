@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<!--
+  单页技术简历模板（客户端 / 端侧 Agent 方向）
+  © 2026 弓月禾 · 保留所有权利
+  授权范围：单个用户个人使用。禁止转售、二次分发、上传资源站或社群共享。
+  未经授权传播者，须自行承担由此产生的全部法律责任。
+-->
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>罗明江｜Java 后端 / AI 应用开发简历</title>
+<style>
+    :root {
+      --accent: #1a5fb4;
+      --icon: var(--accent);
+      --bg: #e5e7eb;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --line: #d1d5db;
+      --page-width: 210mm;
+      --page-height: 297mm;
+      --page-gap: 32px;
+      --page-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "PingFang SC", "PingFang TC", "PingFang HK", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      font-weight: 500;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    b,
+    strong {
+      font-weight: 800;
+      font-size: 1.04em;
+      color: #111827;
+    }
+
+    .app {
+      min-height: 100vh;
+      padding: 32px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .toolbar {
+      width: min(var(--page-width), 100%);
+      margin-bottom: 24px;
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .toolbar-note {
+      color: #6b7280;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toolbar-btn {
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(0, 82, 217, 0.18);
+    }
+
+    .toolbar-btn:hover {
+      background: #0040a8;
+    }
+
+    .resume-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--page-gap);
+      padding-bottom: 32px;
+    }
+
+    .page-shell {
+      width: min(calc(100vw - 24px), calc(var(--page-width) * 3.7795275591));
+      height: calc(var(--page-height) * 3.7795275591 * var(--page-scale));
+      display: flex;
+      justify-content: center;
+      overflow: visible;
+    }
+
+    .page {
+      width: var(--page-width);
+      height: var(--page-height);
+      background: #fff;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+      overflow: hidden;
+      position: relative;
+      transform-origin: top center;
+      transform: scale(var(--page-scale));
+      flex-shrink: 0;
+    }
+
+    .page.page-1 {
+      padding: 5mm 13mm 3mm;
+    }
+
+    .page.page-2 {
+      padding: 20mm 15mm 10mm;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-2 .project-note,
+    .page-2 ul,
+    .page-2 .cross-skill {
+      line-height: 1.5;
+    }
+
+    .top-row {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .top-row::after {
+      content: "";
+      display: table;
+      clear: both;
+    }
+
+    .main-column {
+      min-width: 0;
+    }
+
+    .photo-column {
+      float: right;
+      width: 23mm;
+      margin-left: 3mm;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .header {
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 7px;
+      overflow: hidden;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .name {
+      margin: 0 0 7px;
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #111827;
+    }
+
+    .job-target {
+      margin: 0;
+      color: var(--accent);
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .contact-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 14px;
+      align-items: center;
+      margin-top: 6px;
+      color: #4b5563;
+      font-size: 12.5px;
+    }
+
+    .contact-item,
+    .section-title,
+    .award-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .contact-item span {
+      font-weight: 650;
+    }
+
+    .icon {
+      width: 13px;
+      height: 13px;
+      color: var(--icon);
+      flex: 0 0 auto;
+    }
+
+    .section-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--icon);
+      flex: 0 0 auto;
+    }
+
+    .award-icon {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+    }
+
+    .award-icon.orange {
+      color: #f97316;
+    }
+
+    .award-icon.gold {
+      color: #ca8a04;
+    }
+
+    .award-icon.blue {
+      color: var(--accent);
+    }
+
+    .award-icon.gray {
+      color: #4b5563;
+    }
+
+    .photo-frame {
+      width: 22mm;
+      height: 29mm;
+      margin-top: 2px;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+      background: #f9fafb;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    section {
+      margin: 0;
+    }
+
+    .section-compact {
+      margin-bottom: 5px;
+    }
+
+    .skills-inline {
+      margin-top: 3px;
+      margin-bottom: 0;
+    }
+
+    .name-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .name-edu {
+      font-size: 15px;
+      font-weight: 900;
+      color: #111827;
+    }
+
+    .name-edu-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--icon);
+      margin-right: 5px;
+      vertical-align: -2px;
+    }
+
+    .name-edu-date {
+      margin-left: 10px;
+      color: var(--accent);
+      font-weight: 900;
+    }
+
+    .career-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 3px 4px;
+      margin-top: 3px;
+    }
+
+    .career-row .job-target {
+      margin: 0;
+      letter-spacing: normal;
+      white-space: nowrap;
+    }
+
+    .career-separator {
+      color: #9ca3af;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .career-choice {
+      color: #374151;
+      font-size: 12.5px;
+      line-height: 1.35;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      flex: 1;
+      font-size: 16px;
+      font-weight: 900;
+      color: #111827;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 2px;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 1px;
+    }
+
+    .row-between.end {
+      align-items: flex-end;
+    }
+
+    .row-between h3,
+    .project-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 900;
+      color: #111827;
+    }
+
+    .project-title {
+      font-size: 14.5px;
+      color: #111827;
+    }
+
+    .brand-logo {
+      height: 15px;
+      width: auto;
+      margin-right: 6px;
+      vertical-align: -2px;
+      border-radius: 2px;
+    }
+
+    .header-logo {
+      height: 15px;
+      margin-right: 0;
+      margin-left: 8px;
+      vertical-align: middle;
+      flex: 0 0 auto;
+      border-radius: 2px;
+    }
+
+    .header-logo.square {
+      height: 20px;
+    }
+
+    .header-logo.proghostty {
+      height: 24px;
+    }
+
+    .header-logo.elsepage {
+      height: 24px;
+    }
+
+    .date,
+    .project-side {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .edu-subtitle,
+    .intro-note,
+    .project-note {
+      margin: 0 0 4px;
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 650;
+      border-left: 2px solid var(--accent);
+      padding-left: 8px;
+      line-height: 1.35;
+    }
+
+    .edu-subtitle {
+      color: #374151;
+      border-left: 0;
+      padding-left: 0;
+      font-size: 13px;
+      font-weight: 650;
+      margin-bottom: 4px;
+    }
+
+    .course-text,
+    .small-text,
+    ul {
+      font-size: 12.25px;
+      font-weight: 400;
+      color: #000000;
+      line-height: 1.35;
+    }
+
+    .course-text {
+      margin: 0;
+      font-size: 12.25px;
+      color: #000000;
+    }
+
+    .course-score {
+      font-weight: 800;
+      font-size: inherit;
+      color: #111827;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 19px;
+    }
+
+    li + li {
+      margin-top: 1px;
+    }
+
+    .project-summary + .compact-list li + li {
+      margin-top: 3px;
+    }
+
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 0.95em;
+      /* 关键：不换行。inline 元素跨行时字形会被裁切重叠（长标识符如 gte-rerank-v2 会触发） */
+      white-space: nowrap;
+    }
+
+    .project-block {
+      margin-bottom: 7px;
+    }
+
+    .skills-grid {
+      font-size: 12.25px;
+      line-height: 1.34;
+      color: #000000;
+      font-weight: 400;
+    }
+
+    .skill-item {
+      margin: 0 0 2px;
+    }
+
+    .skill-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .skill-item strong {
+      color: var(--accent);
+      font-size: 1.04em;
+    }
+
+    .compact-list {
+      padding-left: 18px;
+    }
+
+    .compact-list li::marker {
+      color: #6b7280;
+    }
+
+    .compact-list li b,
+    .compact-list li strong {
+      font-weight: 700;
+      font-size: 1em;
+    }
+
+    .compact-list li b.bt {
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 1.04em;
+    }
+
+    .resume-link {
+      color: var(--accent);
+      font-weight: 800;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(26, 95, 180, 0.35);
+    }
+
+    .gh-icon {
+      width: 11px;
+      height: 11px;
+      margin-right: 3px;
+      vertical-align: -1px;
+      color: var(--icon);
+    }
+
+    .gh-icon.dy-icon {
+      width: 9.5px;
+      height: 9.5px;
+      vertical-align: -0.5px;
+    }
+
+    .project-summary {
+      margin: 1px 0 2px;
+      color: #4b5563;
+      font-size: 12.1px;
+      line-height: 1.4;
+    }
+
+    .page-2 section:first-child {
+      margin-bottom: 18px;
+    }
+
+    .awards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 0;
+      margin-left: 4px;
+      font-size: 13px;
+      color: #1f2937;
+    }
+
+    .award-item.right {
+      padding-left: 24px;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .cross-skill {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 13px;
+      color: #1f2937;
+      line-height: 1.6;
+    }
+
+    .project-side .resume-link {
+      font-weight: 650;
+    }
+
+    .course-text + .course-text {
+      margin-top: 3px;
+    }
+
+    .hidden-sprite {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .license-banner {
+      width: min(var(--page-width), 100%);
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border: 1px solid #fca5a5;
+      border-left: 5px solid #dc2626;
+      border-radius: 10px;
+      background: #fef2f2;
+      color: #7f1d1d;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.55;
+    }
+
+    .license-banner p {
+      margin: 0;
+    }
+
+    .license-banner .license-title {
+      margin-bottom: 4px;
+      color: #b91c1c;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .license-banner .license-brand {
+      margin-top: 6px;
+      color: #991b1b;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 860px) {
+      .app {
+        padding: 20px 8px;
+      }
+
+      .toolbar {
+        width: calc(100vw - 16px);
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toolbar-actions {
+        justify-content: flex-end;
+      }
+    }
+
+    @media print {
+      :root {
+        --page-scale: 1 !important;
+      }
+
+      @page {
+        margin: 0;
+        size: A4 portrait;
+      }
+
+      body {
+        background: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .app {
+        padding: 0;
+      }
+
+      .toolbar,
+      .license-banner {
+        display: none;
+      }
+
+      .resume-stack {
+        gap: 0;
+        padding-bottom: 0;
+        display: block;
+      }
+
+      .page-shell {
+        display: block;
+        width: var(--page-width);
+        height: var(--page-height) !important;
+        --page-scale: 1 !important;
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .page-shell:last-child {
+        page-break-after: auto;
+      }
+
+      .page {
+        box-shadow: none;
+      }
+
+      .photo-frame {
+        border: 1px solid #fff;
+        background: #fff;
+        box-shadow: none;
+      }
+    }
+  
+    /* ---- 排版微调：section 之间留白 ---- */
+    .page-1 > section {
+      margin-top: 7px;
+    }
+
+    .page-1 > section:first-of-type {
+      margin-top: 9px;
+    }
+
+    .section-header {
+      margin-bottom: 4px;
+    }
+
+    .course-text {
+      line-height: 1.45;
+    }
+
+    .project-block {
+      margin-bottom: 6px;
+    }
+
+    .contact-list {
+      margin-top: 8px;
+    }
+  
+    .stack-line {
+      margin: 0 0 3px;
+      color: var(--accent);
+      font-size: 11.2px;
+      font-weight: 650;
+      line-height: 1.3;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .stack-line b {
+      font-weight: 800;
+    }
+  
+    .job-target-title {
+      margin: 0 0 4px;
+      color: var(--accent);
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .name {
+      font-size: 22px;
+      letter-spacing: 0.04em;
+    }
+
+    .name-row .career-choice {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+    }
+  
+    .repo-link {
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-left: 8px;
+      vertical-align: 1px;
+    }
+
+    .repo-link .gh-icon {
+      margin-right: 2px;
+      vertical-align: -1px;
+    }
+
+    .repo-link .resume-link {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+<svg aria-hidden="true" class="hidden-sprite" focusable="false">
+<symbol id="icon-phone" viewBox="0 0 24 24">
+<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.62a2 2 0 0 1-.45 2.11L8 9.91a16 16 0 0 0 6.09 6.09l1.46-1.24a2 2 0 0 1 2.11-.45c.84.3 1.72.51 2.62.63A2 2 0 0 1 22 16.92z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</symbol>
+<symbol id="icon-mail" viewBox="0 0 24 24">
+<rect fill="none" height="14" rx="2" ry="2" stroke="currentColor" stroke-width="2" width="18" x="3" y="5"></rect>
+<path d="m3 7 9 6 9-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</symbol>
+<symbol id="icon-map-pin" viewBox="0 0 24 24">
+<path d="M12 21s-6-5.33-6-11a6 6 0 1 1 12 0c0 5.67-6 11-6 11z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<circle cx="12" cy="10" fill="none" r="2.5" stroke="currentColor" stroke-width="2"></circle>
+</symbol>
+<symbol id="icon-grad" viewBox="0 0 24 24">
+<path d="m22 10-10-5L2 10l10 5 10-5z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M6 12v5c3 2 9 2 12 0v-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</symbol>
+<symbol id="icon-briefcase" viewBox="0 0 24 24">
+<rect fill="none" height="13" rx="2" ry="2" stroke="currentColor" stroke-width="2" width="18" x="3" y="7"></rect>
+<path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" fill="none" stroke="currentColor" stroke-width="2"></path>
+<path d="M3 12h18" fill="none" stroke="currentColor" stroke-width="2"></path>
+</symbol>
+<symbol id="icon-code" viewBox="0 0 24 24">
+<path d="m16 18 6-6-6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="m8 6-6 6 6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</symbol>
+<symbol id="icon-trophy" viewBox="0 0 24 24">
+<path d="M8 21h8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+<path d="M12 17v4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+<path d="M7 4h10v4a5 5 0 0 1-10 0V4z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M17 5h3v2a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M7 5H4v2a4 4 0 0 0 4 4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</symbol>
+<symbol id="icon-github" viewBox="0 0 16 16">
+<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-2.65-.89-2.65-2.86 0-.63.22-1.16.59-1.57-.04-.1-.26-.7.06-1.46 0 0 .59-.19 1.94.74.56-.16 1.16-.24 1.76-.24.6 0 1.2.08 1.76.24 1.35-.94 1.94-.74 1.94-.74.32.76.1 1.36.06 1.46.37.41.59.93.59 1.57 0 1.98-.87 2.66-2.65 2.86.28.24.53.71.53 1.44 0 1.04-.01 1.89-.01 2.15 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8z" fill="currentColor" fill-rule="evenodd"></path>
+</symbol>
+<symbol id="icon-douyin" viewBox="0 0 448 512">
+<path d="M448 209.91a210.06 210.06 0 0 1-122.77-39.25v178.72A162.55 162.55 0 1 1 185 188.31v89.89a74.62 74.62 0 1 0 52.23 71.18V0h88a121.18 121.18 0 0 0 1.86 22.17A122.18 122.18 0 0 0 381 102.39a121.43 121.43 0 0 0 67 20.14z" fill="currentColor"></path>
+</symbol>
+<symbol id="icon-award" viewBox="0 0 24 24">
+<circle cx="12" cy="8" fill="none" r="5" stroke="currentColor" stroke-width="2"></circle>
+<path d="m8.5 14.5-2 6 5.5-3 5.5 3-2-6" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"></path>
+</symbol>
+<symbol id="icon-printer" viewBox="0 0 24 24">
+<path d="M6 9V3h12v6" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"></path>
+<rect fill="none" height="7" stroke="currentColor" stroke-width="2" width="12" x="6" y="14"></rect>
+<rect fill="none" height="8" rx="2" ry="2" stroke="currentColor" stroke-width="2" width="18" x="3" y="9"></rect>
+</symbol>
+</svg>
+<div class="app">
+<div class="license-banner" role="note">
+<p class="license-title">仅限个人使用 · 请勿外传</p>
+<p>本模板为单用户授权，禁止转售、二次分发、上传资源站或社群共享。未经授权传播者，须自行承担由此产生的全部法律责任。</p>
+<p class="license-brand">© 2026 弓月禾 · 保留所有权利</p>
+</div>
+<div class="toolbar">
+<span class="toolbar-note">Java 后端 / AI 应用方向 · 单页简历预览</span>
+<div class="toolbar-actions">
+<button class="toolbar-btn" id="print-btn" type="button">
+<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#icon-printer"></use></svg>
+          打印 / 导出 PDF
+        </button>
+</div>
+</div>
+<div class="resume-stack" id="resume-stack">
+<div class="page-shell">
+<div class="page page-1">
+<div class="top-row">
+<div class="photo-column">
+<div class="photo-frame">
+<img alt="证件照占位（请替换为本人照片）" onerror="this.style.visibility='hidden';" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'%3E%3Crect width='120' height='160' fill='%23f3f4f6'/%3E%3Ccircle cx='60' cy='62' r='23' fill='%23d1d5db'/%3E%3Cpath d='M18 160c0-26 19-43 42-43s42 17 42 43z' fill='%23d1d5db'/%3E%3C/svg%3E"/>
+</div>
+</div>
+<div class="main-column">
+<header class="header">
+<div>
+<p class="job-target-title">求职意向：Java 后端开发实习生 / AI 应用开发实习生</p>
+<div class="name-row">
+<h1 class="name">罗明江</h1>
+<span class="career-choice">可即时到岗，可连续实习 3 个月及以上</span>
+</div>
+</div>
+<div class="contact-list">
+<div class="contact-item">
+<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#icon-phone"></use></svg>
+<span>15284615022</span>
+</div>
+<div class="contact-item">
+<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#icon-mail"></use></svg>
+<span>2259412655@qq.com</span>
+</div>
+</div>
+</header>
+</div>
+</div>
+<section class="section-compact">
+<div class="section-header">
+<svg aria-hidden="true" class="section-icon" viewBox="0 0 24 24"><use href="#icon-grad"></use></svg>
+<h2>教育背景</h2>
+</div>
+<div class="row-between end">
+<h3 class="project-title">贵阳学习科技学院 · 计算机科学与技术</h3>
+<span class="project-side">2024.09 - 2028.06</span>
+</div>
+<p class="course-text"><strong>主干课程：</strong>数据结构 · 操作系统 · 计算机网络 · 数据库系统原理 · Java 程序设计 · Python 程序设计 · 面向对象程序设计 · 并发编程 · Linux</p>
+</section>
+<section class="section-compact skills-inline">
+<div class="section-header">
+<svg aria-hidden="true" class="section-icon" viewBox="0 0 24 24"><use href="#icon-code"></use></svg>
+<h2>专业技能</h2>
+</div>
+<div class="skills-grid">
+<p class="skill-item"><strong>并发与一致性：</strong>线程池与异步编排、分布式锁与幂等设计、防超卖（Redis 预扣 + DB 条件更新）、最终一致性（Outbox 本地消息表 + CAS 抢占）、消息不丢不重</p>
+<p class="skill-item"><strong>缓存治理：</strong>多级缓存（Caffeine + Redis）、缓存击穿 / 穿透 / 雪崩的成因与对策、TTL 策略与主动失效、广播式本地缓存失效</p>
+<p class="skill-item"><strong>消息与异步：</strong>RocketMQ 集群消费与广播消费、生产重试与消费幂等、消息堆积与降级开关、失败补偿与幂等重试</p>
+<p class="skill-item"><strong>数据库与高并发：</strong>索引设计与唯一约束、事务与乐观锁（CAS）、条件更新防超卖、限流熔断降级（Sentinel）、分布式锁与定时任务</p>
+<p class="skill-item"><strong>AI 与 Agent：</strong>Spring AI / MCP Server、Tool Calling、LangChain / LangGraph 状态图与条件路由、父子块 RAG 与混合向量检索、Milvus 向量库、Checkpoint 会话记忆、MDC traceId 全链路串联</p>
+</div>
+</section>
+<section>
+<div class="section-header">
+<svg aria-hidden="true" class="section-icon" viewBox="0 0 24 24"><use href="#icon-briefcase"></use></svg>
+<h2>项目经历</h2>
+</div>
+<div class="project-block" style="margin-bottom: 5px;">
+<div class="row-between end">
+<h3 class="project-title">拼团营销试算系统 · 电商营销中台
+<span class="repo-link"><svg aria-hidden="true" class="gh-icon" viewBox="0 0 16 16"><use href="#icon-github"></use></svg><a class="resume-link" href="https://github.com/lmj-520/ddd-demo">github.com/lmj-520/ddd-demo</a></span>
+</h3>
+<span class="project-side">2026.07 - 2026.09</span>
+</div>
+<p class="stack-line"><b>技术栈：</b>Spring Boot 3 + MyBatis-Plus + Redis/Redisson + Caffeine + RocketMQ + Sentinel + DDD 分层 + Spring AI/MCP + ELKB</p>
+<p class="project-summary">电商营销中台：优惠试算、锁单占位、成团结算、退单回补、人群圈选五条链路。</p>
+<ul class="compact-list">
+<li><b class="bt">架构设计：</b>把锁单、结算、退单三条校验链抽象为<b>规则责任链</b>（<code>apply</code> 返回 <code>null</code> 放行、返回结果即终止），试算链路抽象为<b>决策树</b>（并行取数 + 串行计算两阶段）；<b>3 条规则链 + 4 种折扣策略</b>各成一类，新增优惠方式只加策略类、不改主流程；并行取数阶段对互不依赖的查询并发发起并设 <b>3 秒超时</b>。</li>
+<li><b class="bt">防超卖：</b>库存用 <b>Redis Lua 原子预扣 + 数据库条件更新</b>两层防护——预扣负责快速失败、DB 条件更新做最终裁决，Redis 故障自动降级直查 DB；成团回调走<b>本地消息表（Outbox）+ 数据库 CAS 抢占 + version 令牌</b>，保证消息不丢不重、进程崩溃后迟到回写不覆盖新状态。</li>
+<li><b class="bt">性能与稳定性：</b>活动配置走 <b>Caffeine L1 + Redis L2</b> 两级缓存，L1 进程内 0 次网络往返，缓存的是<b>所有用户共享的配置</b>而非用户结果，从根上规避击穿；配置变更广播只清本实例 L1、绝不转发，杜绝无限广播风暴；配合 Sentinel 限流熔断扛热点读；RocketMQ 消费者支持开关降级，MQ 未就绪时应用仍可正常启动；人群圈选用 <b>Redis Bitmap</b> 替代明细表逐行查询，命中判断 O(1)。</li>
+<li><b class="bt">MCP 接入：</b>基于 Spring AI 以 <b>MCP Server</b> 形式把优惠试算、查团进度、查活动配置三个<b>只读</b>能力暴露给大模型，新起独立 <code>ddd-demo-mcp</code> 模块保持适配层职责单一；端点鉴权 fail-closed 且与业务 Token 相互独立、可单独轮换，限流用编程式 <code>SphU.entry</code> 复用 HTTP 侧 Sentinel 规则。</li>
+<li><b class="bt">日志与检索：</b>用 <b>ELKB</b> 落地可观测性 —— Filebeat 以 filestream 采集应用日志，自定义 grok 规则切出 ts / thread / level / logger / traceId 字段并回填 <code>@timestamp</code>，按天滚动写入 ES 索引，Kibana 建 Data View 检索；配合补齐的 <code>TraceIdFilter</code>，可按 traceId 串起一次请求的全部日志。</li>
+</ul>
+</div>
+<div class="project-block" style="margin-bottom: 5px;">
+<div class="row-between end">
+<h3 class="project-title">保语 · 保险条款智能问答 Agent
+<span class="repo-link"><svg aria-hidden="true" class="gh-icon" viewBox="0 0 16 16"><use href="#icon-github"></use></svg><a class="resume-link" href="https://github.com/lmj-520/baoyu">github.com/lmj-520/baoyu</a></span>
+</h3>
+<span class="project-side">2026.10 - 2026.11</span>
+</div>
+<p class="stack-line"><b>技术栈：</b>Python 3.11 + FastAPI + LangGraph + Milvus + PostgreSQL + React / TypeScript</p>
+<p class="project-summary">面向保险业务的条款问答 Agent：多意图路由分发到不同工作流，通过<b>父子块 RAG</b>检索条款原文并给出可溯源回答，配套 React 保险商城前端。</p>
+<ul class="compact-list">
+<li><b class="bt">多意图路由：</b>LangGraph <code>StateGraph</code> 组织 <b>6 个节点</b>（路由 / 顾问 / 闲聊 / 理赔 / 转人工 / 兜底），以 <code>Command(goto=...)</code> 动态跳转而非静态边；寒暄先用正则规则前置识别，只把真实业务问题交给模型；路由失败自动落兜底节点，不中断对话。</li>
+<li><b class="bt">父子块 RAG：</b>MinerU 解析条款 PDF → 大模型修复表格错乱的 Markdown → 按标题切<b>父块</b>（章节级，存 PostgreSQL）、500 字/重叠 50 切<b>子块</b>（存 Milvus）；命中子块后按 <code>parent_id</code> 去重回表取章节原文，避免答案碎片化；Embedding 按百炼 10 条/批分批调用并按 <code>text_index</code> 排序防结果错位。</li>
+<li><b class="bt">混合检索与流式：</b>Milvus 双向量（dense <code>text-embedding-v3</code> 1024 维 + sparse BM25 中文分词）召回后接 <code>gte-rerank-v2</code> 跨编码器重排，服务端未配 Key 返回 401 时<b>自动降级为纯混合检索</b>；Checkpointer 存消息状态、业务表存会话元数据，以 <code>thread_id</code> 关联，SSE 逐 token 推送。</li>
+<li><b class="bt">工具调用：</b>用 LangChain <code>@tool</code> 把能力收敛成 <b>2 个工具</b>——按险种与保费筛候选产品、检索指定产品的条款原文；docstring 写清参数语义与取值范围，让模型自行决定调用顺序；检索结果回传章节路径与正文，回答可溯源到条款出处。</li>
+<li><b class="bt">工程化：</b>业务库与 Checkpointer <b>双驱动同库</b>（asyncpg / psycopg 各持独立连接池）；条款入库按 <code>product_id</code> 幂等重入，重复执行不产生脏数据。</li>
+</ul>
+</div>
+</section>
+
+
+</div>
+</div>
+</div>
+</div>
+<script>
+    (function () {
+      const printBtn = document.getElementById("print-btn");
+      const pageShells = Array.from(document.querySelectorAll(".page-shell"));
+      const pagePxWidth = 210 * 3.7795275591;
+      const pagePxHeight = 297 * 3.7795275591;
+
+      function updateScale() {
+        for (const shell of pageShells) {
+          const availableWidth = shell.clientWidth;
+          const scale = Math.min(1, availableWidth / pagePxWidth);
+          shell.style.setProperty("--page-scale", String(scale));
+          shell.style.height = (pagePxHeight * scale) + "px";
+        }
+      }
+
+      printBtn.addEventListener("click", function () {
+        window.print();
+      });
+
+      window.addEventListener("resize", updateScale);
+      updateScale();
+    })();
+  </script>
+</body>
+</html>

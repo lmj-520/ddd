@@ -1,0 +1,16 @@
+# 自定义 grok 规则：切分 ddd-demo 应用日志
+#
+# 对应的 logback pattern（ddd-demo-app/src/main/resources/logback-spring.xml）：
+#   %d{yy-MM-dd.HH:mm:ss.SSS} [%-16t] %-5p %-22c{0}|%X{ServiceId:-none}|%X{trace-id:-none}| %m%n
+#
+# 切分出 7 个字段：
+#   ts         日志产生时间（随后被 date processor 转成 @timestamp）
+#   thread     线程名
+#   level      日志级别
+#   logger     logger 名（%c{0}，已用 NOTSPACE 去掉 %-22c 的左侧补白空格）
+#   service_id 服务标识（来自 MDC 的 ServiceId）
+#   trace_id   链路 ID（来自 MDC 的 trace-id）—— 这是排障时最关键的字段
+#   message    日志正文
+
+CUSTOM_TS %{\d{2}-\d{2}-\d{2}\.\d{2}:\d{2}:\d{2}\.\d{3}}
+DDD_LOG %{CUSTOM_TS:ts}\s+\[%{DATA:thread}\]\s+%{LOGLEVEL:level}\s+%{NOTSPACE:logger}\s*\|%{NOTSPACE:service_id}\|%{NOTSPACE:trace_id}\|\s*%{GREEDYDATA:message}

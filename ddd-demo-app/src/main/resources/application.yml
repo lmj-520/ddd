@@ -1,0 +1,84 @@
+spring:
+  config:
+    name: ddd-demo-app
+  profiles:
+    active: dev
+  # MCP 服务端配置（各 profile 共享）
+  # ★ protocol 必须显式指定：McpServerProperties.protocol 的默认值是 SSE，
+  #   若不指定会自动装配 SSE 传输，额外暴露 /sse 与 /mcp/message 两个端点。
+  #   而本项目的鉴权拦截器按 STREAMABLE 的端点路径登记，会漏掉这两个路径。
+  ai:
+    mcp:
+      server:
+        enabled: true
+        name: ddd-demo-mcp-server
+        version: 1.0.0
+        # 同步服务器：只注册同步的 @McpTool 方法
+        type: SYNC
+        # 传输协议：STREAMABLE（单端点 GET/POST/DELETE）；SSE 已废弃
+        protocol: STREAMABLE
+        # 给大模型看的服务说明，会随 initialize 响应返回，影响模型对工具的理解
+        instructions: |
+          本服务提供拼团营销系统的只读查询能力。
+          可用工具：
+          1. query_group_buy_market_config —— 查询商品参与拼团活动的优惠试算结果（原价/优惠/实付）。
+          2. query_group_buy_progress —— 查询某活动下仍可加入的小组。
+          3. query_activity_config —— 查询拼团活动的配置快照。
+          调用前请先确认商品ID/用户ID/活动ID；工具返回 success=false 时请把 code/info 解释给用户。
+        streamable-http:
+          mcp-endpoint: /mcp
+
+# MCP 鉴权与工具默认值（各 profile 共享）
+mcp:
+  auth:
+    # 生产必须用环境变量注入；留空 = fail-closed（所有 /mcp 请求一律 401）
+    token: ${MCP_AUTH_TOKEN:}
+  market:
+    # 工具层缺省渠道，与 sc_sku_activity 表的种子数据（s01 / c01）一致
+    default-source: s01
+    default-channel: c01
+
+# 中间件主机地址；Redis 与 RocketMQ 部署在同一台服务器，用同一个变量统一管理
+# 换机器/换环境只改这一个变量，不用逐个改 host
+# ★ 仓库里不写死真实服务器地址，一律由环境变量注入；未设置时用本地默认值
+middleware:
+  host: ${MIDDLEWARE_HOST:127.0.0.1}
+
+# MQ 配置；RocketMQ（rocketmq-spring-boot-starter 2.3.6 / rocketmq-client 5.3.2）
+# 说明：
+#   - RocketMQ 服务端未部署时，应用仍能正常启动：
+#       生产者侧：客户端自身容错，发送时才报错（由业务重试兜底）；
+#       消费者侧：靠 rocketmq.consumer.listeners 开关不注册消费者容器（否则启动即失败）。
+#   - 服务端已就绪（默认）：消费者随应用启动；服务端不可用时把 MQ_CONSUMER_ENABLED 置 false 降级。
+rocketmq:
+  # nameserver 与 Redis 同机，共用 middleware.host；端口 9876 是 RocketMQ 默认 nameserver 端口
+  name-server: ${ROCKETMQ_NAME_SERVER:${middleware.host}:9876}
+  producer:
+    # 必须配置：生产者组；缺失会导致 rocketMQTemplate bean 不创建，消息层注入失败
+    group: group_buy_market_producer
+    # 发送超时（毫秒）
+    send-message-timeout: 3000
+    # 发送失败重试次数（客户端内部重试）
+    retry-times-when-send-failed: 2
+  consumer:
+    # 消费者降级开关：<consumerGroup>.<topic> -> false 表示该消费者不注册容器（不启动）
+    # 键名必须与 @RocketMQMessageListener 里的 consumerGroup / topic 字面量完全一致
+    # （topic 占位符 ${mq.topic} 会被框架解析成 group_buy_market 后再匹配）
+    listeners:
+      group_buy_team_success_consumer:
+        group_buy_market: ${MQ_CONSUMER_ENABLED:true}
+      group_buy_config_changed_consumer:
+        group_buy_market: ${MQ_CONSUMER_ENABLED:true}
+      group_buy_team_refund_consumer:
+        group_buy_market: ${MQ_CONSUMER_ENABLED:true}
+
+# MQ 业务目的地配置；RocketMQ 的 destination 格式为 topic:tag（topic/tag 不允许点号）
+mq:
+  topic: group_buy_market
+  tag:
+    # 成团消息：下游系统订阅 topic=group_buy_market, tag=team_success
+    team-success: team_success
+    # 活动配置变更广播：广播模式消费
+    activity-config-changed: activity_config_changed
+    # 退单消息：下游订阅 topic=group_buy_market, tag=team_refund
+    team-refund: team_refund

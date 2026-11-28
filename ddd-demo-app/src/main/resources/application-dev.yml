@@ -1,0 +1,102 @@
+server:
+  port: 8091
+
+# 线程池配置
+thread:
+  pool:
+    executor:
+      config:
+        core-pool-size: 20
+        max-pool-size: 50
+        keep-alive-time: 5000
+        block-queue-size: 5000
+        policy: CallerRunsPolicy
+
+# 数据库配置；启动时配置数据库资源信息
+spring:
+  datasource:
+    # ★ 账号密码不写进仓库，由环境变量注入（见 .env.example）
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:}
+    url: ${MYSQL_URL:jdbc:mysql://127.0.0.1:3306/group_buy_market?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&serverTimezone=Asia/Shanghai&useSSL=true}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  hikari:
+    pool-name: Retail_HikariCP
+    minimum-idle: 15 #最小空闲连接数量
+    idle-timeout: 180000 #空闲连接存活最大时间，默认600000（10分钟）
+    maximum-pool-size: 25 #连接池最大连接数，默认是10
+    auto-commit: true  #此属性控制从池返回的连接的默认自动提交行为,默认值：true
+    max-lifetime: 1800000 #此属性控制池中连接的最长生命周期，值0表示无限生命周期，默认1800000即30分钟
+    connection-timeout: 30000 #数据库连接超时时间,默认30秒，即30000
+    connection-test-query: SELECT 1
+  type: com.zaxxer.hikari.HikariDataSource
+
+# MCP（Model Context Protocol）服务端配置见 application.yml（各 profile 共享，
+# 其中 protocol=STREAMABLE 是安全关键项：默认值 SSE 会额外暴露 /sse 与 /mcp/message 端点）
+
+
+# MQ 配置见 application.yml（各 profile 共用：rocketmq.* 与 mq.*）
+
+# MyBatis-Plus 配置；
+mybatis-plus:
+  mapper-locations: classpath:/mybatis/mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+# Redis 配置；Redisson 客户端参数
+redis:
+  sdk:
+    config:
+      # 与 RocketMQ 同机，共用 middleware.host
+      host: ${middleware.host}
+      port: 6379
+      password: ""
+      pool-size: 64
+      min-idle-size: 10
+      idle-timeout: 10000
+      connect-timeout: 10000
+      retry-attempts: 3
+      retry-interval: 1000
+      ping-interval: 0
+      keep-alive: true
+sentinel:
+  rules:
+    # ---------- 限流规则 ----------
+    flow:
+      - resource: lockMarketPayOrder        # 资源名，必须与 @SentinelResource(value) 一致
+        grade: 1                            # 1=QPS 维度，0=并发线程数
+        count: 50                          # 阈值：每秒最多 50 个请求
+        strategy: 0                         # 0=直接限流，1=关联，2=链路
+        controlBehavior: 0                  # 0=直接拒绝，1=预热，2=匀速排队
+      - resource: queryGroupBuyMarketConfig
+        grade: 1
+        count: 200                         # 试算是读接口，放宽
+        strategy: 0
+        controlBehavior: 0
+    # ---------- 熔断规则 ----------
+    degrade:
+      - resource: activityConfigCache       # 资源名，对应缓存类的 @SentinelResource
+        grade: 0                            # 0=慢调用比例，1=异常比例，2=异常数
+        count: 200                         # ⚠️ 熔断规则里的 count 是"慢调用 RT 阈值(毫秒)"
+        slowRatioThreshold: 0.5            # 慢调用占比 > 50% 触发熔断
+        timeWindow: 10                     # 熔断持续 10 秒后转半开
+        minRequestAmount: 20               # 窗口内至少 20 个请求才判定（防低流量误熔断）
+        statIntervalMs: 10000              # 统计窗口 10 秒
+
+# 管理端接口配置
+admin:
+  api:
+    # 管理端访问令牌：生产环境用环境变量注入，不要把密钥写进仓库
+    token: ${ADMIN_API_TOKEN:}
+
+# MCP 端点鉴权：与 admin token 相互独立、可单独轮换
+# 其余 MCP 配置（server.protocol / market.default-*）继承 application.yml
+mcp:
+  auth:
+    token: ${MCP_AUTH_TOKEN:}
+
+# 日志
+logging:
+  level:
+    root: info
+  config: classpath:logback-spring.xml
