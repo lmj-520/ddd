@@ -602,4 +602,4 @@ ES 是 schema-less：第一条文档进来时**自动推断 mapping**。字段�
 - Elastic 官方：Plaintext application logs（Filebeat / Elastic Agent 两种采集方式对比）
 - Elastic 官方：Logstash breaking changes（9.0 移除 Logstash modules 框架）
 - Elastic 软件许可 FAQ（7.11 SSPL/ELv2、2024-09 增加 AGPLv3、7.17.x 末版 Apache 2.0）
-- MCP / Spring AI 相关见 `.trae/documents/ai-mcp-design.md`
+- MCP / Spring AI 相关设计细节见本地开发笔记（不随仓库发布）

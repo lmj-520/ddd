@@ -147,11 +147,9 @@ docker-compose -f docker-compose-observability.yml up -d
 
 | 文档 | 内容 |
 |---|---|
-| [docs/interview/05-面试速查卡.md](docs/interview/05-面试速查卡.md) | ⭐ **一页纸背诵版**：自我介绍三档、技术栈、九条链路、必背数字、Q&A 关键词、绝不能说错的 10 条 |
-| [docs/interview/00-项目总览.md](docs/interview/00-项目总览.md) | 项目介绍、技术选型、模块清单、面试要点速查 |
-| [docs/interview/01-业务链路详解.md](docs/interview/01-业务链路详解.md) | 九条链路逐层调用链 |
-| [docs/interview/02-并发与一致性专题.md](docs/interview/02-并发与一致性专题.md) | 超卖 / 幂等 / 一致性 / 降级完整方案 |
-| [docs/interview/03-面试问答稿.md](docs/interview/03-面试问答稿.md) | 42 个高频问题及参考答案 |
 | [docs/resume-project-highlights.md](docs/resume-project-highlights.md) | 简历素材（可直接改写成简历 bullet） |
 | [docs/dev-ops/ELK.md](docs/dev-ops/ELK.md) | 日志采集方案与三个落地坑 |
-| [.trae/documents/ai-mcp-design.md](.trae/documents/ai-mcp-design.md) | MCP 接入方案（版本选型、四个坑、实测记录） |
+| [docs/dev-ops/notify-callback-idempotent.md](docs/dev-ops/notify-callback-idempotent.md) | 通知回调幂等设计 |
+| [docs/dev-ops/mysql/sql/group_buy_market.sql](docs/dev-ops/mysql/sql/group_buy_market.sql) | 12 张业务表建表脚本（含索引） |
+
+> 面试问答稿、速查卡等个人背诵材料保留在本地开发目录，不随仓库发布。
