@@ -204,7 +204,7 @@ CREATE TABLE `group_buy_order_list` (
   KEY `idx_team_id` (`team_id`) USING BTREE,
   KEY `idx_out_trade_no` (`out_trade_no`) USING BTREE,
   -- 参与次数校验高频查询：WHERE activity_id = ? AND user_id = ?
-  -- 缺此索引时该语句走全表扫描（type=ALL），表越大越慢，实测 2.675ms -> 0.659ms
+  -- 缺此索引时该语句走全表扫描（type=ALL），表越大越慢
   KEY `idx_activity_user` (`activity_id`, `user_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='用户拼单明细';
 

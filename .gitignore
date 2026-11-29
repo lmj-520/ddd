@@ -39,6 +39,8 @@ replay_pid*.log
 # ===== 本地工作笔记（★ 仅本地自用，不随仓库发布）=====
 # 面试问答稿、速查卡：纯个人背诵材料，放公开仓库反而像在背稿
 docs/interview/
+# 简历素材稿：含内部话术与压测数据，仅本地自用
+docs/resume-project-highlights.md
 # AI 工具产出的设计草稿：过程记录，非交付物
 .trae/
 

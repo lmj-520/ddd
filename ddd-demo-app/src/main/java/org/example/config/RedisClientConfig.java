@@ -72,9 +72,9 @@ public class RedisClientConfig {
 
         RedissonClient client = Redisson.create(config);
         // 在这里预热连接池，而不是等到第一个业务请求。
-        // 远程 Redis 的建连并不快（实测经 NAT 转发单次约 80ms），
+        // 远程 Redis 的建连并不快（跨主机时单次建连可达数十毫秒级），
         // 连接池一次性建满时若让首个请求去承担这个代价，
-        // 它会把首波请求拖到数秒（实测超过 9 秒），并连带误触发慢调用熔断。
+        // 它会把首波请求拖到数秒，并连带误触发慢调用熔断。
         warmUpConnections(client);
         return client;
     }
