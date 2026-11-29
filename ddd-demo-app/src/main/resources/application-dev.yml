@@ -9,7 +9,8 @@ thread:
         core-pool-size: 20
         max-pool-size: 50
         keep-alive-time: 5000
-        block-queue-size: 5000
+        # 队列不宜过大：队列不满时 max-pool-size 永远不会触发，并行度被锁死在 core
+        block-queue-size: 100
         policy: CallerRunsPolicy
 
 # 数据库配置；启动时配置数据库资源信息
@@ -18,13 +19,16 @@ spring:
     # ★ 账号密码不写进仓库，由环境变量注入（见 .env.example）
     username: ${MYSQL_USERNAME:root}
     password: ${MYSQL_PASSWORD:}
-    url: ${MYSQL_URL:jdbc:mysql://127.0.0.1:3306/group_buy_market?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&serverTimezone=Asia/Shanghai&useSSL=true}
+    url: ${MYSQL_URL:jdbc:mysql://127.0.0.1:3306/group_buy_market?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&serverTimezone=Asia/Shanghai&useSSL=true&useLocalSessionState=true&cacheServerConfiguration=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=250&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true}
     driver-class-name: com.mysql.cj.jdbc.Driver
   hikari:
     pool-name: Retail_HikariCP
-    minimum-idle: 15 #最小空闲连接数量
+    minimum-idle: 25 #最小空闲连接数量
     idle-timeout: 180000 #空闲连接存活最大时间，默认600000（10分钟）
-    maximum-pool-size: 25 #连接池最大连接数，默认是10
+    # 连接池必须大于「并发请求数」：@Transactional 在方法入口就占用一个连接，
+    # 而请求内部还可能需要额外连接（缓存回源查库），
+    # 池容量小于并发数时会互相等待、最终连接获取超时。
+    maximum-pool-size: 100 #连接池最大连接数，默认是10
     auto-commit: true  #此属性控制从池返回的连接的默认自动提交行为,默认值：true
     max-lifetime: 1800000 #此属性控制池中连接的最长生命周期，值0表示无限生命周期，默认1800000即30分钟
     connection-timeout: 30000 #数据库连接超时时间,默认30秒，即30000
@@ -52,12 +56,12 @@ redis:
       port: 6379
       password: ""
       pool-size: 64
-      min-idle-size: 10
-      idle-timeout: 10000
+      min-idle-size: 32
+      idle-timeout: 60000
       connect-timeout: 10000
       retry-attempts: 3
       retry-interval: 1000
-      ping-interval: 0
+      ping-interval: 30000
       keep-alive: true
 sentinel:
   rules:

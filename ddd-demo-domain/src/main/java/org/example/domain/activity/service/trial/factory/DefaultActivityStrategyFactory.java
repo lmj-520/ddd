@@ -14,6 +14,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.concurrent.FutureTask;
 
 @Service
 public class DefaultActivityStrategyFactory {
@@ -37,6 +38,8 @@ public class DefaultActivityStrategyFactory {
         private GroupBuyActivityDiscountVO groupBuyActivityDiscountVO;
         /** 商品信息 */
         private SkuVO skuVO;
+        /** 商品查询任务：由 SwitchRoot 提前提交，MarketNode 直接取结果，避免两段串行等待 */
+        private FutureTask<SkuVO> skuFutureTask;
         /** 优惠金额（原价 - 支付价） */
         private BigDecimal deductionPrice;
         /** 支付金额（优惠后价格） */

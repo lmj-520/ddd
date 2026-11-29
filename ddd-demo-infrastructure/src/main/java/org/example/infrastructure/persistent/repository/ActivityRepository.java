@@ -11,6 +11,7 @@ import org.example.domain.activity.model.valobj.SkuVO;
 import org.example.domain.activity.repository.IActivityRepository;
 import org.example.domain.tag.repository.ICrowdBitmapRepository;
 import org.example.infrastructure.cache.ActivityConfigCache;
+import org.example.infrastructure.cache.SkuConfigCache;
 import org.example.infrastructure.persistent.dao.ICrowdTagsDetailDao;
 import org.example.infrastructure.persistent.dao.IGroupBuyActivityDao;
 import org.example.infrastructure.persistent.dao.IGroupBuyDiscountDao;
@@ -57,6 +58,9 @@ public class ActivityRepository implements IActivityRepository {
     @Resource
     private ActivityConfigCache activityConfigCache;
 
+    @Resource
+    private SkuConfigCache skuConfigCache;
+
     @Override
     public GroupBuyActivityDiscountVO queryGroupBuyActivityDiscountVO(Long activityId) {
         // 两级缓存：本地缓存 → Redis 缓存 → DB
@@ -93,6 +97,15 @@ public class ActivityRepository implements IActivityRepository {
 
     @Override
     public SCSkuActivityVO querySCSkuActivityBySCGoodsId(String source, String channel, String goodsId) {
+        // 本地缓存：投放关系几乎不变，每次试算都读，命中即 0 次网络往返
+        return skuConfigCache.getSCSkuActivity(source, channel, goodsId,
+                () -> loadSCSkuActivityFromDb(source, channel, goodsId));
+    }
+
+    /**
+     * 从数据库加载渠道商品投放关系（缓存未命中时的兜底加载）
+     */
+    private SCSkuActivityVO loadSCSkuActivityFromDb(String source, String channel, String goodsId) {
         // 渠道商品 → 活动ID 的换算，唯一键 (source, channel, goods_id) 保证一条投放关系
         SCSkuActivityPO scSkuActivityPO = scSkuActivityDao.selectOne(new LambdaQueryWrapper<SCSkuActivityPO>()
                 .eq(SCSkuActivityPO::getSource, source)
@@ -111,6 +124,14 @@ public class ActivityRepository implements IActivityRepository {
 
     @Override
     public SkuVO querySkuByGoodsId(String goodsId) {
+        // 本地缓存：商品信息几乎不变，每次试算都读，命中即 0 次网络往返
+        return skuConfigCache.getSku(goodsId, () -> loadSkuFromDb(goodsId));
+    }
+
+    /**
+     * 从数据库加载商品信息（缓存未命中时的兜底加载）
+     */
+    private SkuVO loadSkuFromDb(String goodsId) {
         SkuPO skuPO = skuDao.selectOne(new LambdaQueryWrapper<SkuPO>().eq(SkuPO::getGoodsId, goodsId));
         if (skuPO == null) {
             return null;

@@ -45,14 +45,14 @@ public class MarketNode
 
     @Override
     protected void mutiThread(MarketProductEntity marketProductEntity, DefaultActivityStrategyFactory.DynamicConfig dynamicConfig) throws ExecutionException, InterruptedException, TimeoutException {
-        // 活动+折扣配置已由 SwitchRoot.mutiThread 查过并放入篮子，这里只查商品
-        QuerySkuVOFromDBThreadTask querySkuVOFromDBThreadTask = new QuerySkuVOFromDBThreadTask(
-                marketProductEntity.getGoodsId(),
-                repository
-        );
-
-        FutureTask<SkuVO> skuVOFutureTask = new FutureTask<>(querySkuVOFromDBThreadTask);
-        threadPoolExecutor.execute(skuVOFutureTask);
+        // 商品查询任务已由 SwitchRoot.mutiThread 与活动查询一并提交（并行执行），这里只取结果
+        FutureTask<SkuVO> skuVOFutureTask = dynamicConfig.getSkuFutureTask();
+        if (null == skuVOFutureTask) {
+            // 兜底：上下文里没有任务时（如单独调用本节点）才自行提交
+            skuVOFutureTask = new FutureTask<>(new QuerySkuVOFromDBThreadTask(
+                    marketProductEntity.getGoodsId(), repository));
+            threadPoolExecutor.execute(skuVOFutureTask);
+        }
 
         dynamicConfig.setSkuVO(skuVOFutureTask.get(3, TimeUnit.SECONDS));
     }

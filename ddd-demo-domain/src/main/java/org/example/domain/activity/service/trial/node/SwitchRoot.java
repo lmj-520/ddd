@@ -5,7 +5,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.domain.activity.model.entity.MarketProductEntity;
 import org.example.domain.activity.model.entity.TrialBalanceEntity;
 import org.example.domain.activity.model.thread.QueryGroupBuyActivityDiscountVOThreadTask;
+import org.example.domain.activity.model.thread.QuerySkuVOFromDBThreadTask;
 import org.example.domain.activity.model.valobj.GroupBuyActivityDiscountVO;
+import org.example.domain.activity.model.valobj.SkuVO;
 import org.example.domain.activity.repository.IActivityRepository;
 import org.example.domain.activity.service.trial.AbstractGroupBuyMarketSupport;
 import org.example.domain.activity.service.trial.factory.DefaultActivityStrategyFactory;
@@ -48,6 +50,14 @@ public class SwitchRoot extends
                 repository);
         FutureTask<GroupBuyActivityDiscountVO> futureTask = new FutureTask<>(task);
         threadPoolExecutor.execute(futureTask);
+
+        // 商品查询与活动查询互不依赖，一并提交并行跑；
+        // 原先两段各自 FutureTask.get() 是串行等待，等于把两次查库延迟叠加
+        FutureTask<SkuVO> skuFutureTask = new FutureTask<>(new QuerySkuVOFromDBThreadTask(
+                marketProductEntity.getGoodsId(), repository));
+        threadPoolExecutor.execute(skuFutureTask);
+        dynamicContext.setSkuFutureTask(skuFutureTask);
+
         try {
             dynamicContext.setGroupBuyActivityDiscountVO(futureTask.get());
         } catch (InterruptedException | ExecutionException e) {
