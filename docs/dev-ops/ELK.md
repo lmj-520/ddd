@@ -10,7 +10,7 @@
 |---|---|
 | 方案选型 | **ELKB**：Elasticsearch + **Filebeat** + Kibana，**不引入 Logstash** |
 | 为什么不用 Logstash | 本项目日志已是单行固定格式且按级别分好文件，解析需求仅一条 grok 规则；Logstash 是 JVM 应用（1~2GB 堆），其 90% 的加工能力用不到 |
-| 官方演进 | Beats 官方文档已写明 "Beats has been replaced by Elastic Agent for most use cases"；8.x 起主推 Elastic Agent + Fleet。本期不追 Agent（学习成本高、简历认知度低），但简历里要能讲清这条演进线 |
+| 官方演进 | Beats 官方文档已写明 "Beats has been replaced by Elastic Agent for most use cases"；8.x 起主推 Elastic Agent + Fleet。本期不追 Agent（学习成本高、生态认知度低），但需要清楚这条演进线 |
 | 版本 | Elasticsearch / Kibana / Filebeat 统一 **9.1.10**（同版本号，ES 客户端向后兼容但 Kibana 建议严格同版本） |
 | 许可 | 7.11 起 ES/Kibana 由 Apache 2.0 改为 SSPL / Elastic License 双许可，2024-09 起新增 AGPLv3 选项；**7.17.x 是最后一个 Apache 2.0 版本**。自建/商用需评估合规 |
 | 内存 | ES 堆 1GB + Kibana ~1GB + Filebeat ~200MB ⇒ 本机至少预留 **3GB** |
@@ -102,7 +102,7 @@ Logstash（重，JVM）──▶ Beats（轻，Go 单二进制）──▶ Elast
 | 多源接入 | 好 | 好 | 最好（集成市场） |
 | 集中管理 | 弱 | 弱 | 强（Fleet 下发策略） |
 | 学习成本 | 低 | 低 | 中高 |
-| 简历关键词 | ★★★ | ★★☆（要解释） | ★★☆（国内认知低） |
+| 生态认知度 | ★★★ | ★★☆（要解释） | ★★☆（国内认知低） |
 | 官方定位 | 维护模式 | 仍维护 | 主推方向 |
 
 ### 2.3 决策依据（不是跟风，是项目现状决定的）
@@ -112,13 +112,13 @@ Logstash（重，JVM）──▶ Beats（轻，Go 单二进制）──▶ Elast
 3. **少一个 JVM = 少一个故障点**：JVM 堆调优、GC 停顿、Pipeline 队列堆积都不存在
 4. **产出物聚焦**：项目还在学阶段，引入一个纯转发、无加工需求的 JVM 组件是纯负担
 
-### 2.4 简历写法（重要）
+### 2.4 对外技术说明
 
-简历上**写 "ELK"**（HR / 面试官认知度最高），面试时讲清：
+对外描述时统一称「ELK」，需要说明的是组件选型差异：
 
-> "我实际用的是 Filebeat 而非 Logstash，因为日志已经是固定格式的单行文本、且已按级别分文件，用 Logstash 属于杀鸡用牛刀。采集端从 JVM 降到 Go 单二进制，内存省了 10 倍。"
+> 实际使用的是 Filebeat 而非 Logstash，因为日志已经是固定格式的单行文本、且已按级别分文件，用 Logstash 属于杀鸡用牛刀。采集端从 JVM 降到 Go 单二进制，内存省了 10 倍。
 
-**这句话本身是加分项**——体现架构取舍判断力，而不是跟风堆组件。
+**这个说明本身能体现架构取舍判断力**，而不是跟风堆组件。
 
 ---
 
@@ -562,7 +562,7 @@ ES 是 schema-less：第一条文档进来时**自动推断 mapping**。字段�
 
 ---
 
-## 10. 面试话术模板
+## 10. 常见技术问答
 
 **Q：日志采集怎么做的？**
 
@@ -602,4 +602,4 @@ ES 是 schema-less：第一条文档进来时**自动推断 mapping**。字段�
 - Elastic 官方：Plaintext application logs（Filebeat / Elastic Agent 两种采集方式对比）
 - Elastic 官方：Logstash breaking changes（9.0 移除 Logstash modules 框架）
 - Elastic 软件许可 FAQ（7.11 SSPL/ELv2、2024-09 增加 AGPLv3、7.17.x 末版 Apache 2.0）
-- MCP / Spring AI 相关设计细节见本地开发笔记（不随仓库发布）
+- MCP / Spring AI 相关设计细节见本地开发目录（不随仓库发布）

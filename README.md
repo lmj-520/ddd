@@ -147,9 +147,6 @@ docker-compose -f docker-compose-observability.yml up -d
 
 | 文档 | 内容 |
 |---|---|
-| [docs/resume-project-highlights.md](docs/resume-project-highlights.md) | 简历素材（可直接改写成简历 bullet） |
 | [docs/dev-ops/ELK.md](docs/dev-ops/ELK.md) | 日志采集方案与三个落地坑 |
 | [docs/dev-ops/notify-callback-idempotent.md](docs/dev-ops/notify-callback-idempotent.md) | 通知回调幂等设计 |
 | [docs/dev-ops/mysql/sql/group_buy_market.sql](docs/dev-ops/mysql/sql/group_buy_market.sql) | 12 张业务表建表脚本（含索引） |
-
-> 面试问答稿、速查卡等个人背诵材料保留在本地开发目录，不随仓库发布。
