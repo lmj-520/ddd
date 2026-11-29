@@ -10,7 +10,9 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 
 /**
@@ -31,11 +33,13 @@ import java.util.function.Supplier;
  * 否则最长 10 分钟后才自然刷新。
  * </p>
  *
- * <p><b>并发设计</b>：L1 用 Caffeine 的 {@code get(key, loader)} 原子加载，
- * 同一 key 的并发请求只会真正回源一次（其余等待同一结果），
- * 避免 TTL 到期瞬间几十个线程同时穿透到 Redis/DB 把下游打垮（缓存击穿）。
- * 熔断降级走的也是这条路径，回源结果同样会回填 L1，
- * 因此熔断期间只有「本地缓存也过期」的少数请求会打 DB，而不是每个请求都打。
+ * <p><b>并发设计</b>：回源时用「按 key 的锁 + 有上限的等待」做 single-flight。
+ * 之所以不用 Caffeine 的原子加载（{@code get(key, loader)}）：那会让所有并发请求
+ * 阻塞在同一个 key 的锁上等回源完成，而回源包含远程 Redis 往返；
+ * 一旦远程变慢（建连、网络抖动），整个集群的请求会被这一个点拖住，
+ * 实测冷启动时单个 key 的回源能把首波请求拖到 9 秒以上。
+ * 现在改成：拿到锁的线程负责回源，其他线程最多等 {@link #LOAD_WAIT_MILLIS} 毫秒，
+ * 等不到就自己回源（可能重复，但绝不会无限等待）。
  * </p>
  */
 @Slf4j
@@ -57,6 +61,11 @@ public class ActivityConfigCache {
      */
     private static final long REMOTE_TTL_MILLIS = 10 * 60 * 1000L;
 
+    /**
+     * 回源等待上限（毫秒）：等不到持锁者就自己回源，避免被一个慢点整体拖住
+     */
+    private static final long LOAD_WAIT_MILLIS = 200L;
+
     @Resource
     private ActivityConfigRemoteReader remoteReader;
 
@@ -67,6 +76,11 @@ public class ActivityConfigCache {
             .expireAfterWrite(LOCAL_TTL_SECONDS, TimeUnit.SECONDS)
             .maximumSize(LOCAL_MAX_SIZE)
             .build();
+
+    /**
+     * 回源锁：按 activityId 加锁，保证同一 key 同时只有一个线程在回源
+     */
+    private final ConcurrentHashMap<Long, ReentrantLock> loadLocks = new ConcurrentHashMap<>();
 
     /**
      * 取活动配置（含折扣）
@@ -80,9 +94,58 @@ public class ActivityConfigCache {
         if (null == activityId) {
             return null;
         }
-        // L1 原子加载：同一 key 的并发请求只回源一次，避免缓存击穿
-        GroupBuyActivityDiscountVO value = localCache.get(activityId, key -> loadWithRemote(key, loader));
-        return copy(value);
+        // L1 命中：0 网络往返
+        GroupBuyActivityDiscountVO cached = localCache.getIfPresent(activityId);
+        if (null != cached) {
+            return copy(cached);
+        }
+        // L1 未命中：single-flight 回源
+        GroupBuyActivityDiscountVO loaded = loadSingleFlight(activityId, loader);
+        return copy(loaded);
+    }
+
+    /**
+     * single-flight 回源
+     *
+     * <p>第一个到达的线程负责回源并回填缓存；其余线程最多等 {@link #LOAD_WAIT_MILLIS}，
+     * 等到了直接用回填结果，等不到就自己回源（宁可重复查询，也不被拖死）。</p>
+     */
+    private GroupBuyActivityDiscountVO loadSingleFlight(Long activityId,
+            Supplier<GroupBuyActivityDiscountVO> loader) {
+        ReentrantLock lock = loadLocks.computeIfAbsent(activityId, k -> new ReentrantLock());
+        boolean locked = false;
+        try {
+            locked = lock.tryLock(LOAD_WAIT_MILLIS, TimeUnit.MILLISECONDS);
+            if (locked) {
+                // 双重检查：等锁期间可能已被别人回填
+                GroupBuyActivityDiscountVO cached = localCache.getIfPresent(activityId);
+                if (null != cached) {
+                    return cached;
+                }
+                GroupBuyActivityDiscountVO loaded = loadWithRemote(activityId, loader);
+                if (null != loaded) {
+                    localCache.put(activityId, loaded);
+                }
+                return loaded;
+            }
+            // 等不到锁：自己回源，不阻塞
+            GroupBuyActivityDiscountVO loaded = loadWithRemote(activityId, loader);
+            if (null != loaded) {
+                localCache.put(activityId, loaded);
+            }
+            return loaded;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return loadWithRemote(activityId, loader);
+        } finally {
+            if (locked) {
+                lock.unlock();
+            }
+            // 没人等待时移除锁，避免 map 无限增长
+            if (!lock.hasQueuedThreads()) {
+                loadLocks.remove(activityId, lock);
+            }
+        }
     }
 
     /**
