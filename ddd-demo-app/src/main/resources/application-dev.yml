@@ -65,12 +65,12 @@ sentinel:
     flow:
       - resource: lockMarketPayOrder        # 资源名，必须与 @SentinelResource(value) 一致
         grade: 1                            # 1=QPS 维度，0=并发线程数
-        count: 50                          # 阈值：每秒最多 50 个请求
+        count: 3000                        # 阈值：每秒最多 3000 个请求
         strategy: 0                         # 0=直接限流，1=关联，2=链路
         controlBehavior: 0                  # 0=直接拒绝，1=预热，2=匀速排队
       - resource: queryGroupBuyMarketConfig
         grade: 1
-        count: 200                         # 试算是读接口，放宽
+        count: 3000                        # 试算是读接口，放宽
         strategy: 0
         controlBehavior: 0
     # ---------- 熔断规则 ----------
